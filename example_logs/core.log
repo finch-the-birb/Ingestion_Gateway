@@ -1,0 +1,13 @@
+{"address": "[::]:50051", "event": "server_started", "timestamp": "2026-03-17T17:32:50.941863Z"}
+{"trace_id": "87cc9da9-cb1d-4e5f-8953-d15ec59bd8c9", "agent_id": "sensor-alpha-1", "event": "request_started", "timestamp": "2026-03-17T17:40:24.086797Z"}
+{"trace_id": "87cc9da9-cb1d-4e5f-8953-d15ec59bd8c9", "duration_ms": 280, "event": "heavy_compute_finished", "timestamp": "2026-03-17T17:40:24.363229Z"}
+{"trace_id": "23a1e35c-7979-4230-a4ef-115689e92955", "agent_id": "sensor-beta-2", "event": "request_started", "timestamp": "2026-03-17T17:41:05.327665Z"}
+{"trace_id": "23a1e35c-7979-4230-a4ef-115689e92955", "event": "empty_payload", "timestamp": "2026-03-17T17:41:05.328665Z"}
+{"address": "[::]:50051", "event": "server_started", "timestamp": "2026-03-17T17:53:07.011498Z"}
+{"trace_id": "54102073-ccda-4862-970c-fc5061550688", "agent_id": "sensor-gamma-3", "event": "request_started", "timestamp": "2026-03-17T17:53:31.389993Z"}
+{"trace_id": "54102073-ccda-4862-970c-fc5061550688", "duration_ms": 265, "event": "heavy_compute_finished", "timestamp": "2026-03-17T17:53:31.660699Z"}
+{"trace_id": "c12528d9-b0c7-4294-a071-5d2ca66d585b", "agent_id": "sensor-gamma-3", "event": "request_started", "timestamp": "2026-03-17T17:53:40.289081Z"}
+{"trace_id": "c12528d9-b0c7-4294-a071-5d2ca66d585b", "duration_ms": 0, "event": "heavy_compute_finished", "timestamp": "2026-03-17T17:53:40.291080Z"}
+{"address": "[::]:50051", "event": "server_started", "timestamp": "2026-03-17T17:54:07.912711Z"}
+{"trace_id": "bfb645d5-5a1b-4bba-a1f5-6d6377452e80", "agent_id": "sensor-gamma-3", "event": "request_started", "timestamp": "2026-03-17T17:54:29.855526Z"}
+{"trace_id": "bfb645d5-5a1b-4bba-a1f5-6d6377452e80", "ram": 79.6, "event": "out_of_memory", "timestamp": "2026-03-17T17:54:29.855526Z"}

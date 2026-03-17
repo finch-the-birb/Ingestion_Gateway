@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package gateway;
+
+service IngestionCore {
+    rpc ProcessAudio (ProcessRequest) returns (ProcessResponse);
+}
+
+message ProcessRequest {
+    bytes payload = 1;
+    string agent_id = 2;
+}
+
+message ProcessResponse {
+    string status = 1;
+    string trace_id = 2;
+}
