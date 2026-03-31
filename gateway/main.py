@@ -37,13 +37,17 @@ logger = structlog.get_logger()
 
 app = FastAPI(title="Ingestion Gateway")
 
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
+
 # Fail fast
 class AudioRequest(BaseModel):
     agent_id: str = Field(..., strict=True, description="ID агента-отправителя")
     payload: bytes = Field(..., description="Сырые байты аудио (в base64)")
 
-# Адрес gRPC ядра
-CORE_GRPC_ADDRESS = "localhost:50051"
+# Адрес gRPC ядра (читается из переменной окружения)
+GRPC_HOST = os.getenv("GRPC_HOST", "localhost:50051")
 
 @app.post("/process")
 async def process_audio(request_data: AudioRequest, request: Request):
@@ -57,7 +61,7 @@ async def process_audio(request_data: AudioRequest, request: Request):
 
     # gRPC
     try:
-        async with grpc.aio.insecure_channel(CORE_GRPC_ADDRESS) as channel:
+        async with grpc.aio.insecure_channel(GRPC_HOST) as channel:
             # Создаем "заглушку" для вызова методов
             stub = service_pb2_grpc.IngestionCoreStub(channel)
             

@@ -84,3 +84,34 @@ make run-load-test
 
 **График:**
 ![Отчет Locust](/artifacts/locust_charts.png)
+
+## Docker и оркестрация
+
+### Запуск через Docker Compose
+Проект поддерживает контейнеризацию с использованием multi-stage Dockerfile и Docker Compose для оркестрации микросервисов.
+
+Для запуска всей системы в контейнерах:
+```bash
+docker compose up -d --build
+```
+
+Проверка статуса контейнеров (оба должны быть `healthy`):
+```bash
+docker ps
+```
+
+Проверка health endpoint:
+```bash
+curl http://localhost:8000/health
+```
+
+### CI/CD артефакты
+
+**Pipeline Status:**
+![Pipeline Status](<вставь_ссылку_на_скриншот_pipeline_здесь>)
+
+**Container Registry:**
+![Container Registry](<вставь_ссылку_на_скриншот_registry_здесь>)
+
+**Docker PS Healthcheck:**
+![Docker PS Healthcheck](<вставь_ссылку_на_скриншот_healthcheck_здесь>)
