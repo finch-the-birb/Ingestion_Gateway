@@ -1,4 +1,4 @@
-.PHONY: install generate run-core run-gateway run-load-test run stop healthcheck
+.PHONY: install generate run-core run-gateway run-load-test run stop healthcheck lint
 
 install:
 	uv sync
@@ -26,3 +26,6 @@ healthcheck:
 	@docker ps
 	@echo === Health Check ===
 	@curl http://localhost:8000/health
+
+lint:
+	uv run flake8 . --count --show-source --statistics
