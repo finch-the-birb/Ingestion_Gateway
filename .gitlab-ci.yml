@@ -3,7 +3,9 @@ stages:
   - build_and_push
 
 lint:
-  stage: lint
+  stage: validate
+  tags:
+    - dind
   image: python:3.11-slim
   before_script:
     - pip install flake8
@@ -11,7 +13,9 @@ lint:
     - flake8 . --count --show-source --statistics
 
 build:
-  stage: build
+  stage: build_and_push
+  tags:
+    - dind
   image: docker:24.0.5
   services:
     - docker:24.0.5-dind
