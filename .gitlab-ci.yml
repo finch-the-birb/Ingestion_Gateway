@@ -2,16 +2,16 @@ stages:
   - validate
   - build_and_push
 
-validate:
-  stage: validate
+lint:
+  stage: lint
   image: python:3.11-slim
   before_script:
     - pip install flake8
   script:
     - flake8 . --count --show-source --statistics
 
-build_and_push:
-  stage: build_and_push
+build:
+  stage: build
   image: docker:24.0.5
   services:
     - docker:24.0.5-dind
