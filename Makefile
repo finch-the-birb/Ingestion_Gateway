@@ -1,4 +1,4 @@
-.PHONY: install generate run-core run-gateway run-load-test
+.PHONY: install generate run-core run-gateway run-load-test run stop healthcheck
 
 install:
 	uv sync
@@ -14,3 +14,15 @@ run-gateway:
 
 run-load-test:
 	uv run locust -f locustfile.py
+
+run:
+	docker compose up -d --build
+
+stop:
+	docker compose down
+
+healthcheck:
+	@echo === Docker Containers ===
+	@docker ps
+	@echo === Health Check ===
+	@curl http://localhost:8000/health

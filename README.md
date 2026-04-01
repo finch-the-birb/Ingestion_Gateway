@@ -1,5 +1,5 @@
 
-# HW-1: IngestionGateway
+# HW: IngestionGateway
 
 Микросервис для первичной обработки аудиоданных (ingestion gateway). 
 Архитектура состоит из двух слоев взаимодействия:
@@ -31,6 +31,8 @@ make generate
 ```
 
 ### 2. Запуск сервисов
+
+#### Вариант A: Локальный запуск (для разработки)
 Для полноценной работы потребуются два открытых терминала.
 
 **Терминал 1 (запуск ядра):**
@@ -43,6 +45,22 @@ make run-core
 make run-gateway
 ```
 *После запуска шлюз и Swagger UI будут доступны по адресу: http://localhost:8000/docs*
+
+#### Вариант B: Запуск через Docker Compose
+Для быстрого развертывания всей системы в контейнерах:
+```bash
+make run
+```
+
+Проверка статуса и health endpoint:
+```bash
+make healthcheck
+```
+
+Остановка контейнеров:
+```bash
+make stop
+```
 
 
 ## Покрытые требования: 
@@ -87,23 +105,27 @@ make run-load-test
 
 ## Docker и оркестрация
 
-### Запуск через Docker Compose
 Проект поддерживает контейнеризацию с использованием multi-stage Dockerfile и Docker Compose для оркестрации микросервисов.
 
-Для запуска всей системы в контейнерах:
+### Команды для работы с Docker
+
+Запуск всей системы в контейнерах:
 ```bash
-docker compose up -d --build
+make run
 ```
 
-Проверка статуса контейнеров (оба должны быть `healthy`):
+Проверка статуса контейнеров и health endpoint:
 ```bash
-docker ps
+make healthcheck
 ```
 
-Проверка health endpoint:
+Остановка и удаление контейнеров:
 ```bash
-curl http://localhost:8000/health
+make stop
 ```
+
+Скриншот проверки:
+![Отчет Healthcheck](/artifacts/docker_screenshot.png)
 
 ### CI/CD артефакты
 
