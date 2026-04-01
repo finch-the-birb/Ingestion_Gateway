@@ -125,15 +125,16 @@ make stop
 ```
 
 Скриншот проверки:
-![Отчет Healthcheck](/artifacts/docker_screenshot.png)
+![Docker Healthcheck](/artifacts/docker_screenshot.png)
 
 ### CI/CD артефакты
 
 **Pipeline Status:**
-![Pipeline Status](<вставь_ссылку_на_скриншот_pipeline_здесь>)
+![Pipeline Status](/artifacts/pipline_screenshot.png)
+
+[Related link](https://gitlab.akhcheck.ru/evseev.ivan/mdat/-/pipelines/131147)
 
 **Container Registry:**
-![Container Registry](<вставь_ссылку_на_скриншот_registry_здесь>)
+![Container Registry](/artifacts/registry_screenshot.png)
 
-**Docker PS Healthcheck:**
-![Docker PS Healthcheck](<вставь_ссылку_на_скриншот_healthcheck_здесь>)
+[Related link](https://gitlab.akhcheck.ru/evseev.ivan/mdat/container_registry/306)
