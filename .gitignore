@@ -14,3 +14,13 @@ logs/
 
 # temp
 temp/
+
+# DVC / data
+/data/*
+!/data/*.dvc
+!/data/.gitignore
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db

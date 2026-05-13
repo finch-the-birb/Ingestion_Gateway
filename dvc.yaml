@@ -1,0 +1,8 @@
+stages:
+  preprocess:
+    cmd: uv run python pipelines/preprocess.py
+    deps:
+      - pipelines/preprocess.py
+      - data/raw_audio
+    outs:
+      - data/processed_audio

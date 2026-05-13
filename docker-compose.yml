@@ -27,3 +27,81 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+  # ------------------------------------------------------------------
+  # MinIO — локальное S3-совместимое хранилище для DVC remote
+  # ------------------------------------------------------------------
+  minio:
+    image: minio/minio
+    container_name: cerebro-minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # Web Console
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Однократный init-контейнер: ждёт MinIO и создаёт bucket для DVC.
+  minio-init:
+    image: minio/mc
+    container_name: cerebro-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 minioadmin minioadmin123 &&
+      (mc mb --ignore-existing local/dvc-bucket) &&
+      (mc mb --ignore-existing local/mlflow-artifacts) &&
+      mc anonymous set download local/dvc-bucket &&
+      echo 'MinIO buckets ready: dvc-bucket, mlflow-artifacts'
+      "
+
+  # ------------------------------------------------------------------
+  # MLflow Tracking Server (UI + REST API)
+  # ------------------------------------------------------------------
+  mlflow:
+    image: python:3.11-slim
+    container_name: cerebro-mlflow
+    ports:
+      - "5000:5000"
+    environment:
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin123
+    command: >
+      /bin/sh -c "
+      pip install --no-cache-dir mlflow==3.12.0 boto3==1.43.0 &&
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri /mlflow/mlruns
+      --default-artifact-root s3://mlflow-artifacts/
+      "
+    volumes:
+      - mlflow-data:/mlflow
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health').read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      # Контейнер на каждом старте делает `pip install mlflow boto3`, что
+      # съедает ~90-150 секунд. Без запаса в start_period docker-compose
+      # отмечает сервис unhealthy ещё до того, как сервер начнёт слушать.
+      start_period: 180s
+
+volumes:
+  minio-data:
+  mlflow-data:
