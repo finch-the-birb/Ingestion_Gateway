@@ -1,5 +1,3 @@
-# Airflow 3 image extended with ffmpeg (audio) and openai-whisper (DAG tasks).
-# Base image matches the project's Python series (3.11).
 FROM apache/airflow:3.2.1-python3.11
 
 USER root
@@ -8,6 +6,5 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-USER airflow
 # Base image provides Apache Airflow; add Whisper (pulls torch) for DAG tasks.
 RUN pip install --no-cache-dir "openai-whisper>=20250625"
