@@ -9,6 +9,10 @@ import time
 from pathlib import Path
 from typing import Any
 
+import mlflow
+import mlflow.pyfunc
+import pandas as pd
+
 for _stream in (sys.stdout, sys.stderr):
     reconfigure = getattr(_stream, "reconfigure", None)
     if callable(reconfigure):
@@ -16,10 +20,6 @@ for _stream in (sys.stdout, sys.stderr):
             reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
-
-import mlflow
-import mlflow.pyfunc
-import pandas as pd
 
 
 DEFAULT_TRACKING_URI = "http://localhost:5000"
