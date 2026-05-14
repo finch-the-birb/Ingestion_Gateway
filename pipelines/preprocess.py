@@ -10,8 +10,12 @@ TARGET_SAMPLE_RATE = 16_000
 SUPPORTED_SUFFIXES = {".wav", ".mp3", ".flac", ".ogg", ".m4a"}
 
 
-def preprocess_file(src: Path, dst_dir: Path, sample_rate: int = TARGET_SAMPLE_RATE) -> Path:
-    """Resample one audio file to mono 16 kHz PCM_16 WAV and return the output path."""
+def preprocess_file(
+    src: Path,
+    dst_dir: Path,
+    sample_rate: int = TARGET_SAMPLE_RATE,
+) -> Path:
+    """Resample one audio file to mono 16 kHz PCM_16 WAV; return the output path."""
 
     samples, _ = librosa.load(src, sr=sample_rate, mono=True)
     dst = dst_dir / f"{src.stem}.wav"
@@ -19,13 +23,19 @@ def preprocess_file(src: Path, dst_dir: Path, sample_rate: int = TARGET_SAMPLE_R
     return dst
 
 
-def preprocess_dir(src_dir: Path, dst_dir: Path, sample_rate: int = TARGET_SAMPLE_RATE) -> list[Path]:
+def preprocess_dir(
+    src_dir: Path,
+    dst_dir: Path,
+    sample_rate: int = TARGET_SAMPLE_RATE,
+) -> list[Path]:
     if not src_dir.exists():
         raise FileNotFoundError(f"raw audio dir does not exist: {src_dir}")
     dst_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     audio_files = sorted(
-        p for p in src_dir.iterdir() if p.is_file() and p.suffix.lower() in SUPPORTED_SUFFIXES
+        p
+        for p in src_dir.iterdir()
+        if p.is_file() and p.suffix.lower() in SUPPORTED_SUFFIXES
     )
     if not audio_files:
         raise RuntimeError(f"no audio files found in {src_dir}")

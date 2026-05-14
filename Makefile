@@ -45,39 +45,27 @@ mlflow-down:
 mlflow-logs:
 	docker compose logs --tail 50 mlflow
 
-# --- ДЗ 3: DVC ------------------------------------------------------------
-
-# Сгенерировать 3 mock-аудио в data/raw_audio/.
 mock-audio:
 	uv run python scripts/generate_mock_audio.py
 
-# Прогнать DVC-пайплайн (стейдж preprocess). При повторе должно быть `skipping`.
 dvc-repro:
 	uv run dvc repro
 
-# Залить версионируемые блобы в MinIO (DVC remote).
 dvc-push:
 	uv run dvc push
 
-# Втянуть блобы из MinIO (round-trip проверка).
 dvc-pull:
 	uv run dvc pull
 
-# Сравнить локальный кэш с remote.
 dvc-status:
 	uv run dvc status -c
 
-# --- ДЗ 4: MLflow ---------------------------------------------------------
-
-# Запустить эксперимент Whisper-tiny.
 evaluate-tiny:
 	uv run python pipelines/evaluate.py --model-size tiny
 
-# Запустить эксперимент Whisper-base.
 evaluate-base:
 	uv run python pipelines/evaluate.py --model-size base
 
-# Два прогона подряд = ≥ 2 разных run-а в MLflow (требование ТЗ ДЗ 4).
 evaluate: evaluate-tiny evaluate-base
 
 mlflow-inspect:
@@ -85,7 +73,6 @@ mlflow-inspect:
 
 verify-dz: mlflow-up mock-audio dvc-repro dvc-push evaluate mlflow-inspect
 	@echo ""
-	@echo === Готово ===
 	@echo "MLflow Experiments : http://localhost:5000/#/experiments"
 	@echo "MLflow Models      : http://localhost:5000/#/models/CEREBRO_Whisper"
 	@echo "MinIO dvc-bucket   : http://localhost:9001/browser/dvc-bucket"

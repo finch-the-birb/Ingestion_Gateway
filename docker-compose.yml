@@ -28,16 +28,13 @@ services:
       retries: 3
       start_period: 10s
 
-  # ------------------------------------------------------------------
-  # MinIO — локальное S3-совместимое хранилище для DVC remote
-  # ------------------------------------------------------------------
   minio:
     image: minio/minio
     container_name: cerebro-minio
     command: server /data --console-address ":9001"
     ports:
-      - "9000:9000"   # S3 API
-      - "9001:9001"   # Web Console
+      - "9000:9000"   
+      - "9001:9001"   
     environment:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin123
@@ -50,7 +47,6 @@ services:
       retries: 5
       start_period: 10s
 
-  # Однократный init-контейнер: ждёт MinIO и создаёт bucket для DVC.
   minio-init:
     image: minio/mc
     container_name: cerebro-minio-init
@@ -66,9 +62,6 @@ services:
       echo 'MinIO buckets ready: dvc-bucket, mlflow-artifacts'
       "
 
-  # ------------------------------------------------------------------
-  # MLflow Tracking Server (UI + REST API)
-  # ------------------------------------------------------------------
   mlflow:
     image: python:3.11-slim
     container_name: cerebro-mlflow
@@ -97,9 +90,6 @@ services:
       interval: 15s
       timeout: 5s
       retries: 12
-      # Контейнер на каждом старте делает `pip install mlflow boto3`, что
-      # съедает ~90-150 секунд. Без запаса в start_period docker-compose
-      # отмечает сервис unhealthy ещё до того, как сервер начнёт слушать.
       start_period: 180s
 
 volumes:
