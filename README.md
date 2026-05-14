@@ -12,6 +12,7 @@
 - **RPC / контракты:** `gRPC`, `Protobuf` (`grpcio-tools`)
 - **Observability:** `structlog` (структурированное JSON-логирование)
 - **Тестирование:** `Locust`, `psutil` (для Circuit Breaker)
+- **Оркестрация (Итерация 5):** `Apache Airflow 3` (Task SDK), `Docker Compose`, опциональная зависимость `apache-airflow` (`uv sync --extra airflow`)
 
 
 ## Инструкция по запуску
@@ -329,9 +330,80 @@ docker compose down -v       # полный сброс (включая MinIO и 
 
 CLI поддерживает `--model-size {tiny,base,small,medium,large}` (argparse), что и позволило сделать сравнительные запуски tiny vs base.
 
+---
+
+# HW: Оркестрация пайплайна (Итерация 5 — Apache Airflow 3)
+
+В репозитории добавлены **оркестрация** аудио-пайплайна на **Apache Airflow 3** (Task SDK: `from airflow.sdk import DAG, task`), **динамическое маппирование** задач транскрибации (`.expand()` по списку файлов из `scan_for_audio`), кастомный образ **`Dockerfile.airflow`** (база `apache/airflow`, **ffmpeg** + **openai-whisper**) и сервисы в **`docker-compose.yml`**: Postgres, `airflow-init`, `airflow-apiserver` (UI на **8080**), `airflow-scheduler`, `airflow-dag-processor`.
+
+| Путь | Назначение |
+|---|---|
+| `dags/cerebro_whisper_pipeline.py` | DAG: сканирование `data/raw_audio/` → параллельная транскрибация Whisper (`tiny`) → отчёт с поиском ключевых слов (угроза / взлом / атака) и логированием `CRITICAL THREAT DETECTED` при совпадении. |
+| `Dockerfile.airflow` | Расширение официального образа Airflow под задачи с Whisper и ffmpeg. |
+
+## Запуск (Makefile)
+
+Только стек **Airflow** (остальные сервисы compose не трогаются):
+
+```bash
+make mock-audio          # при необходимости: положить .wav в data/raw_audio/ (volume в контейнере: /opt/airflow/data/raw_audio)
+make airflow-up          # postgres + init + apiserver + scheduler + dag-processor
+```
+
+Повторная инициализация БД и создание админ-пользователя (обычно уже выполняется init-контейнером при первом `airflow-up`):
+
+```bash
+make airflow-init
+```
+
+Логи планировщика и API-сервера (в Airflow 3 UI — это **api-server**, порт **8080**):
+
+```bash
+make airflow-logs
+```
+
+Остановить **только** контейнеры Airflow:
+
+```bash
+make airflow-down
+```
+
+Полный стек проекта (gRPC, шлюз, MinIO, MLflow, Airflow) — как и раньше:
+
+```bash
+make run
+```
+
+Локальная проверка импорта DAG в `.venv` (опционально, для IDE):
+
+```bash
+uv sync --extra airflow
+```
+
+## UI и учётные данные
+
+- **Airflow UI:** <http://localhost:8080>
+- **Логин / пароль по умолчанию** (если не переопределяли `_AIRFLOW_WWW_USER_*` в compose): **`airflow` / `airflow`**
+- DAG **`cerebro_whisper_pipeline`** после импорта может быть **на паузе** — переключите в активное состояние и при необходимости запустите вручную (**Trigger DAG**).
+
+## Артефакты отчётности (скриншоты)
+
+Список DAG и успешный последний прогон:
+
+![Airflow: список DAG и успешный run](/artifacts/airflow.png)
+
+Вкладка **Graph**: цепочка `scan_for_audio` → **`run_transcription [3]`** (динамическое маппирование на три файла) → `generate_report`, все узлы в статусе успеха:
+
+![Airflow: Graph View и dynamic task mapping](/artifacts/aiflow_graph.png)
+
+Логи задачи **`generate_report`**: строки `Transcription[...]` с текстами; сообщение **`CRITICAL THREAT DETECTED`** появляется в логах **только если** в транскрипте встречается одно из слов *угроза*, *взлом*, *атака* (без совпадений в логе будет строка о том, что ключевые слова не обнаружены):
+
+![Airflow: логи generate_report](/artifacts/airflow_report.png)
+
 ## Подводные камни и проектные решения
 
 1. **MLflow в первые ~2 минуты отдаёт `RemoteDisconnected`** — контейнер на старте делает `pip install mlflow boto3`. В compose выставлен `start_period: 180s` и `retries: 12` для healthcheck.
 2. **`mlflow.log_artifact()` мог падать с `NoCredentialsError`**, потому что клиентский boto3 не знает endpoint MinIO. В `pipelines/evaluate.py` есть функция `_autoconfig_minio_s3()`, которая при tracking-URI на `localhost/127.0.0.1/::1` через `os.environ.setdefault(...)` проставляет `MLFLOW_S3_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. Использован `setdefault`, поэтому уже выставленные пользовательские креды (например, для реального AWS) не перебиваются.
 3. **Мок-аудио из `scripts/generate_mock_audio.py`** — синусы + белый шум. Whisper «слышит» их как почти-молчание, поэтому в `transcription.txt` встречаются `<empty>`, `CMEX`, `Редактор субтитров А.Семёнова` и т. п. Это ожидаемо и достаточно, чтобы продемонстрировать пайплайн end-to-end без необходимости записи реальных голосов.
 4. **Секреты MinIO** хранятся в `.dvc/config.local` (auto-gitignored), а общий `.dvc/config` содержит только URL и endpoint — таким образом репозиторий чист от кредов.
+5. **Сборка образа Airflow** тянет `apache/airflow` с Docker Hub; при нестабильной сети возможен `TLS handshake timeout` — повторите `docker compose build` / `make run` позже или проверьте прокси/VPN.

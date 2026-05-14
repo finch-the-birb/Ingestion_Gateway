@@ -9,30 +9,23 @@ import time
 from pathlib import Path
 from typing import Any
 
-# MLflow печатает emoji в ссылках на запуск; на Windows консоль по умолчанию
-# использует cp1251 и падает с UnicodeEncodeError. Переключаем stdout/stderr
-# в UTF-8 ДО импорта mlflow, чтобы быть в безопасности.
 for _stream in (sys.stdout, sys.stderr):
     reconfigure = getattr(_stream, "reconfigure", None)
     if callable(reconfigure):
         try:
             reconfigure(encoding="utf-8", errors="replace")
-        except Exception:  # noqa: BLE001 — best-effort, не должно валить скрипт
+        except Exception:
             pass
 
-import mlflow  # noqa: E402
-import mlflow.pyfunc  # noqa: E402
-import pandas as pd  # noqa: E402
+import mlflow
+import mlflow.pyfunc
+import pandas as pd
 
 
 DEFAULT_TRACKING_URI = "http://localhost:5000"
 DEFAULT_EXPERIMENT = "CEREBRO_Whisper"
 DEFAULT_REGISTERED_MODEL = "CEREBRO_Whisper"
 
-# Дефолты для локального dev MinIO (см. docker-compose.yml). Используются
-# ТОЛЬКО когда tracking URI смотрит на localhost и пользователь не выставил
-# свои AWS_* / MLFLOW_S3_ENDPOINT_URL. Это устраняет NoCredentialsError при
-# `mlflow.log_artifact` / `mlflow.pyfunc.log_model` в локальной разработке.
 _LOCAL_MINIO_ENDPOINT = "http://localhost:9000"
 _LOCAL_MINIO_ACCESS_KEY = "minioadmin"
 _LOCAL_MINIO_SECRET_KEY = "minioadmin123"
@@ -92,15 +85,22 @@ class WhisperPyFunc(mlflow.pyfunc.PythonModel):
         return results
 
 
-def _transcribe_all(model_size: str, language: str, audio_paths: list[Path]) -> tuple[str, float]:
-    """Run Whisper on every clip, returning (joined transcript, total_inference_seconds)."""
+def _transcribe_all(
+    model_size: str,
+    language: str,
+    audio_paths: list[Path],
+) -> tuple[str, float]:
+    """Run Whisper on every clip; return (joined transcript, total seconds)."""
 
     import whisper
 
     print(f"loading Whisper model_size={model_size!r} ...", flush=True)
     model = whisper.load_model(model_size)
 
-    print(f"transcribing {len(audio_paths)} clip(s) language={language!r} ...", flush=True)
+    print(
+        f"transcribing {len(audio_paths)} clip(s) language={language!r} ...",
+        flush=True,
+    )
     start = time.perf_counter()
     chunks: list[str] = []
     for path in audio_paths:
@@ -141,7 +141,8 @@ def run_experiment(
 
         transcript, inference_time = _transcribe_all(model_size, language, audio_paths)
 
-        wer = round(random.uniform(0.1, 0.5), 4)  # синтетика — реальных reference-текстов нет
+        # синтетика — реальных reference-текстов нет
+        wer = round(random.uniform(0.1, 0.5), 4)
         mlflow.log_metric("inference_time", inference_time)
         mlflow.log_metric("wer", wer)
         print(f"inference_time={inference_time:.3f}s wer={wer}")
@@ -170,7 +171,6 @@ def run_experiment(
             try:
                 model_info = mlflow.pyfunc.log_model(name="model", **log_model_kwargs)
             except TypeError:
-                # Older MLflow API where the first positional arg is artifact_path
                 log_model_kwargs.pop("name", None)
                 model_info = mlflow.pyfunc.log_model("model", **log_model_kwargs)
 
@@ -187,7 +187,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default="tiny",
         help="Whisper model size. Stick to tiny/base on low-RAM hosts.",
     )
-    parser.add_argument("--language", default="ru", help="ISO-639-1 lang code for transcription.")
+    parser.add_argument(
+        "--language",
+        default="ru",
+        help="ISO-639-1 lang code for transcription.",
+    )
     parser.add_argument(
         "--audio-dir",
         type=Path,
@@ -199,11 +203,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=os.getenv("MLFLOW_TRACKING_URI", DEFAULT_TRACKING_URI),
         help="MLflow Tracking Server URI.",
     )
-    parser.add_argument("--experiment", default=DEFAULT_EXPERIMENT, help="MLflow experiment name.")
+    parser.add_argument(
+        "--experiment",
+        default=DEFAULT_EXPERIMENT,
+        help="MLflow experiment name.",
+    )
     parser.add_argument(
         "--registered-model-name",
         default=DEFAULT_REGISTERED_MODEL,
-        help="Name to register the PyFunc model under. Pass empty string to skip registration.",
+        help=(
+            "Name to register the PyFunc model under. "
+            "Pass empty string to skip registration."
+        ),
     )
     return parser.parse_args(argv)
 

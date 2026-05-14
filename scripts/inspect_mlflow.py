@@ -13,7 +13,10 @@ for r in runs:
     ms = r.data.params.get("model_size")
     it = r.data.metrics.get("inference_time")
     wer = r.data.metrics.get("wer")
-    print(f"  {r.info.run_name:20s} model_size={ms!s:6s} inference_time={it:.3f}s wer={wer}")
+    print(
+        f"  {r.info.run_name:20s} model_size={ms!s:6s} "
+        f"inference_time={it:.3f}s wer={wer}"
+    )
 
 versions = client.search_model_versions("name='CEREBRO_Whisper'")
 print(f"registered versions: {sorted(int(v.version) for v in versions)}")
