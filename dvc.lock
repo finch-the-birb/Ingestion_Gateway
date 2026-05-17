@@ -1,0 +1,20 @@
+schema: '2.0'
+stages:
+  preprocess:
+    cmd: uv run python pipelines/preprocess.py
+    deps:
+    - path: data/raw_audio
+      hash: md5
+      md5: 2142c23ce870c416a07277043a8d766e.dir
+      size: 529332
+      nfiles: 3
+    - path: pipelines/preprocess.py
+      hash: md5
+      md5: b8424e1dcc6ac8df76b806e931982fc3
+      size: 2215
+    outs:
+    - path: data/processed_audio
+      hash: md5
+      md5: 0e54271cb35e11c07aece7b6582b5388.dir
+      size: 192132
+      nfiles: 3

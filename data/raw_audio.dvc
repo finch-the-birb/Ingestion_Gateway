@@ -1,0 +1,6 @@
+outs:
+- md5: 2142c23ce870c416a07277043a8d766e.dir
+  size: 529332
+  nfiles: 3
+  hash: md5
+  path: raw_audio

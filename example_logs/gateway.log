@@ -1,0 +1,15 @@
+{"trace_id": "87cc9da9-cb1d-4e5f-8953-d15ec59bd8c9", "agent_id": "sensor-alpha-1", "event": "request_started", "timestamp": "2026-03-17T17:40:24.071791Z"}
+{"trace_id": "87cc9da9-cb1d-4e5f-8953-d15ec59bd8c9", "event": "grpc_call_started", "timestamp": "2026-03-17T17:40:24.075809Z"}
+{"trace_id": "87cc9da9-cb1d-4e5f-8953-d15ec59bd8c9", "status": "processed", "event": "request_finished", "timestamp": "2026-03-17T17:40:24.365231Z"}
+{"trace_id": "23a1e35c-7979-4230-a4ef-115689e92955", "agent_id": "sensor-beta-2", "event": "request_started", "timestamp": "2026-03-17T17:41:05.322052Z"}
+{"trace_id": "23a1e35c-7979-4230-a4ef-115689e92955", "event": "grpc_call_started", "timestamp": "2026-03-17T17:41:05.324151Z"}
+{"trace_id": "23a1e35c-7979-4230-a4ef-115689e92955", "error_code": "INVALID_ARGUMENT", "details": "Payload length is 0", "event": "grpc_error", "timestamp": "2026-03-17T17:41:05.328665Z"}
+{"trace_id": "54102073-ccda-4862-970c-fc5061550688", "agent_id": "sensor-gamma-3", "event": "request_started", "timestamp": "2026-03-17T17:53:31.375250Z"}
+{"trace_id": "54102073-ccda-4862-970c-fc5061550688", "event": "grpc_call_started", "timestamp": "2026-03-17T17:53:31.380474Z"}
+{"trace_id": "54102073-ccda-4862-970c-fc5061550688", "status": "processed", "event": "request_finished", "timestamp": "2026-03-17T17:53:31.662695Z"}
+{"trace_id": "c12528d9-b0c7-4294-a071-5d2ca66d585b", "agent_id": "sensor-gamma-3", "event": "request_started", "timestamp": "2026-03-17T17:53:40.283844Z"}
+{"trace_id": "c12528d9-b0c7-4294-a071-5d2ca66d585b", "event": "grpc_call_started", "timestamp": "2026-03-17T17:53:40.286845Z"}
+{"trace_id": "c12528d9-b0c7-4294-a071-5d2ca66d585b", "status": "processed", "event": "request_finished", "timestamp": "2026-03-17T17:53:40.292081Z"}
+{"trace_id": "bfb645d5-5a1b-4bba-a1f5-6d6377452e80", "agent_id": "sensor-gamma-3", "event": "request_started", "timestamp": "2026-03-17T17:54:29.839001Z"}
+{"trace_id": "bfb645d5-5a1b-4bba-a1f5-6d6377452e80", "event": "grpc_call_started", "timestamp": "2026-03-17T17:54:29.851522Z"}
+{"trace_id": "bfb645d5-5a1b-4bba-a1f5-6d6377452e80", "error_code": "RESOURCE_EXHAUSTED", "details": "Server is overloaded", "event": "grpc_error", "timestamp": "2026-03-17T17:54:29.857560Z"}

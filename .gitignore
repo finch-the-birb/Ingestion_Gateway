@@ -1,0 +1,26 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Logs
+logs/
+
+# temp
+temp/
+
+# DVC / data
+/data/*
+!/data/*.dvc
+!/data/.gitignore
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db

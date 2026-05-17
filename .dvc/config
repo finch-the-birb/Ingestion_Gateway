@@ -1,0 +1,6 @@
+[core]
+    remote = myremote
+['remote "myremote"']
+    url = s3://dvc-bucket/dvcstore
+    endpointurl = http://localhost:9000
+    use_ssl = false
