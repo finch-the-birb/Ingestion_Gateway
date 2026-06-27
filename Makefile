@@ -1,7 +1,10 @@
 .PHONY: install generate run-core run-gateway run-load-test run stop healthcheck lint \
         mlflow-up mlflow-down mlflow-logs mlflow-inspect \
+        airflow-init airflow-up airflow-down airflow-logs \
         mock-audio dvc-repro dvc-push dvc-pull dvc-status \
         evaluate-tiny evaluate-base evaluate verify-dz
+
+AIRFLOW_SERVICES := airflow-postgres airflow-init airflow-apiserver airflow-scheduler airflow-dag-processor
 
 
 install:
@@ -44,6 +47,20 @@ mlflow-down:
 
 mlflow-logs:
 	docker compose logs --tail 50 mlflow
+
+airflow-init:
+	docker compose build airflow-init
+	docker compose run --rm airflow-init
+
+airflow-up:
+	docker compose up -d --build $(AIRFLOW_SERVICES)
+	@echo "Airflow UI (API server): http://localhost:8080  (airflow / airflow)"
+
+airflow-down:
+	docker compose rm -s -f airflow-apiserver airflow-scheduler airflow-dag-processor airflow-init airflow-postgres
+
+airflow-logs:
+	docker compose logs -f --tail 100 airflow-scheduler airflow-apiserver
 
 mock-audio:
 	uv run python scripts/generate_mock_audio.py

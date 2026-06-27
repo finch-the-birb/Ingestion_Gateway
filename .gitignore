@@ -12,6 +12,9 @@ wheels/
 # Logs
 logs/
 
+# Ephemeral debug NDJSON (e.g. Cursor agent sessions) at repo root
+/debug-*.log
+
 # temp
 temp/
 

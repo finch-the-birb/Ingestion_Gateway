@@ -9,9 +9,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-# MLflow печатает emoji в ссылках на запуск; на Windows консоль по умолчанию
-# использует cp1251 и падает с UnicodeEncodeError. Переключаем stdout/stderr
-# в UTF-8 ДО импорта mlflow, чтобы быть в безопасности.
+import mlflow
+import mlflow.pyfunc
+import pandas as pd
+
 for _stream in (sys.stdout, sys.stderr):
     reconfigure = getattr(_stream, "reconfigure", None)
     if callable(reconfigure):
@@ -19,10 +20,6 @@ for _stream in (sys.stdout, sys.stderr):
             reconfigure(encoding="utf-8", errors="replace")
         except Exception:  # noqa: BLE001
             pass
-
-import mlflow  # noqa: E402
-import mlflow.pyfunc  # noqa: E402
-import pandas as pd  # noqa: E402
 
 
 DEFAULT_TRACKING_URI = "http://localhost:5000"
@@ -174,7 +171,6 @@ def run_experiment(
             try:
                 model_info = mlflow.pyfunc.log_model(name="model", **log_model_kwargs)
             except TypeError:
-                # Older MLflow API where the first positional arg is artifact_path
                 log_model_kwargs.pop("name", None)
                 model_info = mlflow.pyfunc.log_model("model", **log_model_kwargs)
 

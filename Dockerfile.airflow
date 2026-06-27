@@ -1,0 +1,10 @@
+FROM apache/airflow:3.2.1-python3.11
+
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Base image provides Apache Airflow; add Whisper (pulls torch) for DAG tasks.
+RUN pip install --no-cache-dir "openai-whisper>=20250625"

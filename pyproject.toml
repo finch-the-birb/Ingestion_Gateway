@@ -22,6 +22,11 @@ dependencies = [
     "uvicorn>=0.41.0",
 ]
 
+[project.optional-dependencies]
+airflow = [
+    "apache-airflow>=3.0.0",
+]
+
 [dependency-groups]
 dev = [
     "locust>=2.43.3",
