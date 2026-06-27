@@ -161,62 +161,62 @@ uv sync --extra airflow
 
 ### Ingestion Gateway
 
-**Graceful shutdown** — сервер дожидается завершения задач в process pool перед выходом:
+**Graceful shutdown** — `uv run python core/server.py`: gRPC слушает `[::]:50051`, по `Ctrl+C` цепочка `shutdown_initiated` → `stopping_grpc_server` → `waiting_for_processes` → `server_shutdown_complete`:
 
-![Graceful shutdown](/artifacts/shutdown.png)
+![Graceful shutdown: JSON-логи остановки gRPC-сервера](artifacts/shutdown.png)
 
-**Locust, 20 users** — стабильный RPS (~25 req/s), latency без роста в очередь:
+**Locust, 20 users** — RPS выходит на плато ~25 req/s, failures/s = 0; latency после прогрева воркеров стабилизируется:
 
-![Locust: RPS и latency](/artifacts/locust_charts.png)
+![Locust Charts: RPS, response times, 20 concurrent users](artifacts/locust_charts.png)
 
-**Docker Compose** — оба контейнера в статусе `(healthy)`:
+**Docker Compose** — `docker compose up -d`: `grpc-backend` → `Healthy`, `http-gateway` → `(healthy)`, порты `:50051` и `:8000`:
 
-![Docker healthcheck](/artifacts/docker_screenshot.png)
+![Docker Compose: оба сервиса healthy](artifacts/docker_screenshot.png)
 
 ### CI/CD
 
-**GitLab CI** — успешные jobs `lint` и `build`:
+**GitLab CI** — pipeline `Passed`: stage `validate` (job `lint`) и `build_and_push` (job `build`), ветка `checkpoint_2`:
 
-![GitLab pipeline](/artifacts/pipline_screenshot.png)
+![GitLab CI: lint + build passed](artifacts/pipline_screenshot.png)
 
 [Pipeline на GitLab](https://gitlab.akhcheck.ru/evseev.ivan/mdat/-/pipelines/131147)
 
-**GitLab Container Registry** — собранный образ:
+**GitLab Container Registry** — образ `mdat`, теги `5961585f` (commit SHA) и `latest`, размер ~95 MiB:
 
-![GitLab container registry](/artifacts/registry_screenshot.png)
+![GitLab Container Registry: tags latest и commit SHA](artifacts/registry_screenshot.png)
 
 [Registry на GitLab](https://gitlab.akhcheck.ru/evseev.ivan/mdat/container_registry/306)
 
-**GitHub Actions** — *(скриншот и ссылка на прогон будут добавлены после push)*
+**GitHub Actions** — *(скриншот и ссылка на прогон будут добавлены после push на GitHub)*
 
 ### DVC и MLflow
 
-**MinIO** — DVC-блобы после `dvc push`:
+**MinIO Console** — bucket `dvc-bucket`, путь `dvcstore/files/md5/`, 8 объектов после `dvc push`:
 
-![DVC blobs в MinIO](/artifacts/dvc_bucket.png)
+![MinIO: DVC remote storage](artifacts/dvc_bucket.png)
 
-**MLflow Experiments** — сравнение runs `tiny` vs `base` по `inference_time`:
+**MLflow Experiments** — experiment `CEREBRO_Whisper`: runs `whisper-tiny` и `whisper-base`, params `model_size`, metric `inference_time`:
 
-![MLflow runs](/artifacts/mlflow_runs.png)
+![MLflow: сравнение runs tiny vs base](artifacts/mlflow_runs.png)
 
-**MLflow Artifacts** — файл `transcription.txt` в S3 (MinIO):
+**MLflow Artifacts** — run `whisper-tiny`, файл `transcription.txt` в `s3://mlflow-artifacts/...`, транскрипты трёх клипов:
 
-![MLflow artifact](/artifacts/mlflow_artifacts.png)
+![MLflow: artifact transcription.txt](artifacts/mlflow_artifacts.png)
 
-**Model Registry** — зарегистрированные версии `CEREBRO_Whisper`:
+**Model Registry** — зарегистрированные версии `CEREBRO_Whisper` v1–v5, привязанные к training runs:
 
-![Model Registry](/artifacts/model_registry.png)
+![MLflow: Model Registry CEREBRO_Whisper v1–v5](artifacts/model_registry.png)
 
 ### Apache Airflow
 
-**Список DAG** — успешный прогон `cerebro_whisper_pipeline`:
+**Список DAG** — `cerebro_whisper_pipeline`, tags `cerebro` / `homework` / `whisper`, последний run успешен:
 
-![Airflow DAG runs](/artifacts/airflow.png)
+![Airflow: DAG cerebro_whisper_pipeline, successful run](artifacts/airflow.png)
 
-**Graph View** — dynamic task mapping: `run_transcription [3]`:
+**Graph View** — manual run: `scan_for_audio` → `run_transcription [3]` (dynamic mapping) → `generate_report`, duration ~52 s, все задачи `success`:
 
-![Airflow Graph View](/artifacts/aiflow_graph.png)
+![Airflow Graph View: dynamic task mapping на 3 файла](artifacts/aiflow_graph.png)
 
-**Логи `generate_report`** — транскрипции и статус детекции угроз:
+**Логи `generate_report`** — `Transcription[0..2]` и `No threat keywords detected in transcriptions.`:
 
-![Airflow report logs](/artifacts/airflow_report.png)
+![Airflow: логи generate_report](artifacts/airflow_report.png)
