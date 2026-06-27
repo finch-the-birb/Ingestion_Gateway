@@ -187,7 +187,11 @@ uv sync --extra airflow
 
 [Registry на GitLab](https://gitlab.akhcheck.ru/evseev.ivan/mdat/container_registry/306)
 
-**GitHub Actions** — *(скриншот и ссылка на прогон будут добавлены после push на GitHub)*
+**GitHub Actions** — jobs `lint` и `build` passed, образ пушится в GHCR:
+
+![GitHub Actions: lint + build passed](artifacts/github_job.png)
+
+[Workflow run на GitHub](https://github.com/finch-the-birb/Ingestion_Gateway/actions/runs/28302175470)
 
 ### DVC и MLflow
 
